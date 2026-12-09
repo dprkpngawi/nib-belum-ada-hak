@@ -271,8 +271,8 @@ const DATA = {"type":"FeatureCollection","features":[{"type":"Feature","properti
    SB_URL/SB_KEY : isi dengan Project URL & anon key Supabase agar hasil ✓/✗ tersimpan online.
                    Jika kosong, hasil hanya tersimpan di perangkat (browser) lurah dan dikirim lewat tombol Unduh Hasil. */
 const KEL = 'Margomulyo';
-const SB_URL = '';
-const SB_KEY = '';
+const SB_URL = 'https://lsrmzxdhggcicaqqtxih.supabase.co';
+const SB_KEY = 'sb_publishable_2hym0XJbHzuQyHJwWPJHEQ_zUMZ7nu2';
 const EDIT = !!KEL;
 /* ====== STATUS PEMERIKSAAN ====== */
 const ST={};  // nib -> {s:'v'|'x', c:catatan, by, t}
@@ -287,7 +287,7 @@ function askWho(force){
 }
 function updWho(){ const b=document.getElementById('whoBox'); if(!b) return;
   b.innerHTML=EDIT?`Pemeriksa: <b>${esc(who()||'-')}</b> · <a onclick="askWho(true)">ganti</a>`:(SB_URL?'Mode lihat hasil (gabungan).':'');}
-const sbH=()=>({apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
+const sbH=()=>(SB_KEY.startsWith('sb_')?{apikey:SB_KEY,'Content-Type':'application/json'}:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'});
 function setSync(t){const e=document.getElementById('syncInfo'); if(e) e.textContent=t;}
 async function loadStatus(){
   try{ Object.assign(ST,JSON.parse(localStorage.getItem(LS)||'{}')); }catch(e){}
