@@ -74,30 +74,41 @@ header .btn{white-space:nowrap}
   header h1 .full{display:none}
   header small{font-size:10.5px;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   header .m{display:none}
-  header .btn{padding:8px 10px;font-size:15px}
+  header .btn{padding:6px 8px;font-size:13px}
   .sync{font-size:0}.sync:first-letter{font-size:15px}
   #map{grid-row:2;grid-column:1}
   aside{position:fixed;left:0;right:0;bottom:0;z-index:1000;height:var(--sh,150px);border-radius:16px 16px 0 0;border:0;box-shadow:0 -4px 24px rgba(0,0,0,.25);transition:height .25s ease;padding-bottom:env(safe-area-inset-bottom)}
   aside.drag{transition:none}
-  #grab{display:flex;align-items:center;gap:10px;padding:10px 14px 6px;cursor:pointer;touch-action:none;flex:none}
+  #grab{display:flex;align-items:center;gap:10px;padding:8px 12px 4px;cursor:pointer;touch-action:none;flex:none}
   #grab .gh{position:absolute;left:50%;top:5px;width:40px;height:4px;margin-left:-20px;border-radius:3px;background:#d0d5dd}
   #grab .gsum{flex:1;font-size:13px;margin-top:4px}
   #grab .garr{font-size:12px;color:var(--muted);margin-top:4px}
   .stats{display:none}
-  .box{padding:4px 14px 10px}
+  .box{padding:2px 12px 8px}
+  .pl{font-size:11px;margin-top:3px}
+  .who{margin-top:3px;font-size:11px}
   .prog{margin-top:2px}
-  .fbtn{display:block;width:100%;margin-top:8px;padding:10px;text-align:left;font-weight:600}
+  .fbtn{display:block;width:100%;margin-top:6px;padding:7px 10px;text-align:left;font-weight:600;font-size:13px}
   #flt{display:none}#flt.on{display:block}
-  .inp{padding:11px 12px;font-size:16px}
-  .row{padding:10px 14px;min-height:52px}
-  .vb{width:42px;height:38px;font-size:18px}
+  .inp{padding:7px 10px;font-size:16px}
+  .row{padding:6px 12px;min-height:44px;gap:8px}
+  .row .nib{font-size:14px;min-width:46px}
+  .row .r{font-size:12px}
+  .row .l{font-size:11px}
+  .vb{width:34px;height:32px;font-size:15px}
   #count{padding:6px 14px}
   #map .leaflet-bottom{bottom:calc(var(--sh,150px) - 4px);transition:bottom .25s}
-  .leaflet-control-layers-toggle{width:40px;height:40px}
-  .legend{font-size:11px;line-height:1.5;padding:6px 8px}
-  .pop .pv .vb{height:46px;font-size:16px}
-  .pop .btn{padding:8px 10px;font-size:13px}
-  .leaflet-popup-content{margin:12px 14px}
+  .leaflet-touch .leaflet-control-layers-toggle{width:32px;height:32px;background-size:20px}
+  .pop .pv .vb{white-space:nowrap;padding:0 6px}
+  .leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}
+  .legend{font-size:10px;line-height:1.45;padding:4px 7px}
+  .legend i{width:11px;height:8px}
+  .pop .pv .vb{height:36px;font-size:14px}
+  .pop h3{font-size:14px}
+  .pop table{font-size:12px}
+  .pop textarea{min-height:36px}
+  .pop .btn{padding:6px 8px;font-size:12px}
+  .leaflet-popup-content{margin:10px 12px}
   #printUI.on{grid-template-columns:1fr!important;grid-template-rows:auto 1fr}
   #pctl{max-height:46dvh;padding:10px 12px;box-shadow:0 2px 10px rgba(0,0,0,.3);z-index:2}
   #pctl.mini>*:not(.pctop):not(.acts){display:none}
@@ -437,7 +448,7 @@ const layer = L.geoJSON(DATA,{style,onEachFeature:(f,l)=>{
   l.bindPopup(()=>popupHtml(f),{maxWidth:Math.min(330,innerWidth-40),autoPanPaddingTopLeft:[10,60],autoPanPaddingBottomRight:[10,innerWidth<=820?170:20]});
   l.on('click',()=>select(f,false));
 }}).addTo(map);
-map.fitBounds(layer.getBounds(),{paddingTopLeft:[20,20],paddingBottomRight:[20,innerWidth<=820?Math.min(150,innerHeight*.24)+20:20]});
+map.fitBounds(layer.getBounds(),{paddingTopLeft:[20,20],paddingBottomRight:[20,innerWidth<=820?Math.min(126,innerHeight*.22)+20:20]});
 
 // labels at high zoom
 const lblGroup = L.layerGroup();
@@ -514,7 +525,7 @@ let qt; fQ.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{refresh(false); if(b
 /* ====== TAMPILAN HP: bottom sheet ====== */
 const isMob=()=>matchMedia('(max-width:820px)').matches;
 const aside=document.getElementById('aside');
-const SH={min:()=>Math.min(150,innerHeight*.24),mid:()=>innerHeight*.5,max:()=>innerHeight-64};
+const SH={min:()=>Math.min(126,innerHeight*.22),mid:()=>innerHeight*.5,max:()=>innerHeight-64};
 let shState='min';
 function setSheet(st,h){ shState=st; const v=h??SH[st](); document.documentElement.style.setProperty('--sh',v+'px');
   document.getElementById('garr').textContent=st==='max'?'▼':'▲'; setTimeout(()=>map.invalidateSize(),260); }
