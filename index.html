@@ -21,6 +21,7 @@ button,select,input{font:inherit}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn.pri:hover{filter:brightness(1.08)}
 header .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+header .btn.pri{background:var(--acc);border-color:var(--acc)}
 aside{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .box{padding:12px 14px;border-bottom:1px solid var(--line)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -228,8 +229,7 @@ table.kv td:first-child{width:38%;background:#f5f6f8;font-weight:600}
     <div class="sp"></div>
     <span id="syncInfo" class="sync"></span>
     <button class="btn" id="btnCsv" title="Unduh hasil pemeriksaan (CSV/Excel)">⬇<span class="t"> Unduh Hasil</span></button>
-    <button class="btn" id="btnPrintArea" title="Cetak persis area yang tampil di layar">🖨<span class="t"> Cetak Tampilan Layar</span><span class="m"> Layar</span></button>
-    <button class="btn" id="btnPrintView" title="Cetak semua bidang sesuai filter">🖨<span class="t"> Cetak Peta Filter</span><span class="m"> Filter</span></button>
+    <button class="btn pri" id="btnPrintView" title="Cetak peta + checklist semua NIB satu kelurahan">🖨<span class="t"> Cetak Peta &amp; Checklist</span><span class="m"> Cetak</span></button>
   </header>
   <aside id="aside">
     <div id="grab"><span class="gh"></span><div class="gsum" id="gsum"></div><span class="garr" id="garr">▲</span></div>
@@ -468,8 +468,6 @@ function popupHtml(f){
   </table>
   ${statusBlock(p)}
   <div class="acts">
-    <button class="btn pri" onclick="openPrint({type:'nib',nib:'${p.nib}'})">🖨 Cetak NIB ini</button>
-    <button class="btn" onclick="openPrint({type:'ruas',kel:'${esc(p.kel)}',ruas:decodeURIComponent('${encodeURIComponent(p.ruas)}')})">Cetak ruas ini</button>
     <a class="btn" target="_blank" href="https://www.google.com/maps?q=${p.lat},${p.lng}">Google Maps</a>
   </div></div>`;
 }
@@ -550,15 +548,10 @@ document.getElementById('btnCsv').onclick=downloadCsv;
 fillRuas(); refresh(false); updWho();
 loadStatus().then(()=>{ refresh(false); if(EDIT&&!who()) setTimeout(()=>askWho(),400); });
 
-document.getElementById('btnPrintArea').onclick=()=>{
-  const b=map.getBounds(), cur=new Set(current());
-  const fs=F.filter(f=>cur.has(f)&&b.intersects(f._l.getBounds()));
-  if(!fs.length) return alert('Tidak ada bidang NIB pada area layar ini.');
-  openPrint({type:'list',feats:fs,view:b});
-};
 document.getElementById('btnPrintView').onclick=()=>{
-  const cur=current(); if(!cur.length) return alert('Tidak ada bidang pada filter ini.');
-  openPrint({type:'list',feats:cur});
+  // selalu cetak SEMUA NIB satu kelurahan (abaikan filter); halaman gabungan ikut pilihan kelurahan bila dipilih
+  const k=KEL||fKel.value; const fs=k?F.filter(f=>f.properties.kel===k):F;
+  openPrint({type:'list',feats:fs});
 };
 
 /* ================= PRINT ================= */
@@ -569,7 +562,7 @@ let P={size:'A3',orient:'land',scale:'auto',base:'sat',ext:'fit'}, pSel=null, pm
 function resolveSel(s){
   if(s.type==='nib'){const f=byNib[s.nib];return {feats:[f],single:f,kel:[f.properties.kel],label:`NIB ${s.nib}`};}
   if(s.type==='ruas'){const fs=F.filter(f=>f.properties.kel===s.kel&&f.properties.ruas===s.ruas);return {feats:fs,kel:[s.kel],ruas:s.ruas,label:`${s.ruas} (${fs.length} bidang)`};}
-  const fs=s.feats; return {feats:fs,view:s.view||null,kel:[...new Set(fs.map(f=>f.properties.kel))].sort(),label:`${fs.length} bidang sesuai filter`};
+  const fs=s.feats; return {feats:fs,view:s.view||null,kel:[...new Set(fs.map(f=>f.properties.kel))].sort(),label:`Semua NIB (${fs.length} bidang) – Kel. ${[...new Set(fs.map(f=>f.properties.kel))].sort().join(' & ')}`};
 }
 
 function openPrint(s){
